@@ -1,0 +1,23 @@
+# Mage-OS, a community version of Magento Open Source.
+name: lastitem
+services:
+  db:
+    image: mariadb:10.6
+    command: --innodb-buffer-pool-size=256M --log-bin-trust-function-creators=1
+    environment: { MARIADB_ROOT_PASSWORD: test, MARIADB_DATABASE: magento }
+    cpus: 1
+    mem_limit: 1500m
+    healthcheck: { test: [CMD, healthcheck.sh, --connect, --innodb_initialized], interval: 2s, retries: 60 }
+  search:
+    image: opensearchproject/opensearch:2.19.1
+    environment: { discovery.type: single-node, cluster.routing.allocation.disk.threshold_enabled: "false", DISABLE_SECURITY_PLUGIN: "true", OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m" }
+    cpus: 1
+    mem_limit: 1500m
+    healthcheck: { test: [CMD-SHELL, "curl -sf http://localhost:9200/ >/dev/null"], interval: 3s, retries: 60 }
+  shop:
+    build: .
+    image: lastitem-magento
+    depends_on: { db: { condition: service_healthy }, search: { condition: service_healthy } }
+    ports: ["127.0.0.1:18090:80"]
+    cpus: 2
+    mem_limit: 3g

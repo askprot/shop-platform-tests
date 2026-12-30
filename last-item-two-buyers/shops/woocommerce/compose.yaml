@@ -1,0 +1,25 @@
+# WC_VERSION: 11.4.1 or 10.0.7. After "up" run shops/woocommerce/install.sh
+name: lastitem
+services:
+  db:
+    image: mariadb:10.6
+    environment: { MARIADB_ROOT_PASSWORD: test, MARIADB_DATABASE: wordpress }
+    cpus: 1
+    mem_limit: 1g
+    healthcheck: { test: [CMD, healthcheck.sh, --connect, --innodb_initialized], interval: 2s, retries: 60 }
+  shop:
+    image: wordpress:7.2.0-php8.4-apache
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["127.0.0.1:18090:80"]
+    cpus: 2
+    mem_limit: 2g
+    environment: &wp { WORDPRESS_DB_HOST: db, WORDPRESS_DB_USER: root, WORDPRESS_DB_PASSWORD: test, WORDPRESS_DB_NAME: wordpress }
+    volumes: ["files:/var/www/html"]
+  cli:
+    image: wordpress:cli-3.0.1-php8.4
+    depends_on: [shop]
+    user: "33:33"
+    environment: { <<: *wp, HOME: /tmp }
+    volumes: ["files:/var/www/html"]
+    command: sleep infinity
+volumes: { files: {} }

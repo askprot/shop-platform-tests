@@ -1,0 +1,29 @@
+# PS_TAG: 9.2.0-6.0-classic-8.4-apache, 8.2.8-8.1-apache or 1.7.8.11-7.1-apache
+name: lastitem
+services:
+  db:
+    image: mariadb:10.6
+    environment: { MARIADB_ROOT_PASSWORD: test, MARIADB_DATABASE: prestashop }
+    cpus: 1
+    mem_limit: 1g
+    healthcheck: { test: [CMD, healthcheck.sh, --connect, --innodb_initialized], interval: 2s, retries: 60 }
+  shop:
+    image: prestashop/prestashop:${PS_TAG:?see the top of this file}
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["127.0.0.1:18090:80"]
+    cpus: 2
+    mem_limit: 2g
+    environment:
+      DB_SERVER: db
+      DB_NAME: prestashop
+      DB_USER: root
+      DB_PASSWD: test
+      PS_INSTALL_AUTO: 1
+      PS_DOMAIN: localhost:18090
+      PS_LANGUAGE: en
+      PS_COUNTRY: FR
+      PS_DEV_MODE: 0
+      PS_FOLDER_ADMIN: admin-dev # the installer of 9.2 looks for this name
+      PS_FOLDER_INSTALL: install-done
+      ADMIN_MAIL: demo@example.com
+      ADMIN_PASSWD: local-test-shop-1

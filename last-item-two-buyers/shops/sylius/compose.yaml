@@ -1,0 +1,28 @@
+name: lastitem
+services:
+  db:
+    image: mariadb:10.6
+    environment: { MARIADB_ROOT_PASSWORD: test, MARIADB_DATABASE: sylius }
+    cpus: 1
+    mem_limit: 1g
+    healthcheck: { test: [CMD, healthcheck.sh, --connect, --innodb_initialized], interval: 2s, retries: 60 }
+  shop:
+    build: .
+    image: lastitem-sylius
+    depends_on: { db: { condition: service_healthy } }
+    ports: ["127.0.0.1:18090:80"]
+    cpus: 2
+    mem_limit: 2g
+    environment: # queues run at once ("sync"), so no worker is needed
+      APP_ENV: prod
+      APP_DEBUG: 0
+      APP_SECRET: test
+      DATABASE_URL: mysql://root:test@db/sylius?serverVersion=10.6.27-MariaDB&charset=utf8mb4
+      MAILER_DSN: null://null
+      MESSENGER_TRANSPORT_DSN: sync://
+      SYLIUS_MESSENGER_TRANSPORT_MAIN_DSN: sync://
+      SYLIUS_MESSENGER_TRANSPORT_MAIN_FAILED_DSN: sync://
+      SYLIUS_MESSENGER_TRANSPORT_CATALOG_PROMOTION_REMOVAL_DSN: sync://
+      SYLIUS_MESSENGER_TRANSPORT_CATALOG_PROMOTION_REMOVAL_FAILED_DSN: sync://
+      SYLIUS_MESSENGER_TRANSPORT_PAYMENT_REQUEST_DSN: sync://
+      SYLIUS_MESSENGER_TRANSPORT_PAYMENT_REQUEST_FAILED_DSN: sync://

@@ -1,0 +1,8 @@
+# Ready image of the dockware project: Shopware with its demo data, Apache and MySQL in one container.
+name: lastitem
+services:
+  shop:
+    image: dockware/shopware:6.7.17.0
+    ports: ["127.0.0.1:18090:80"]
+    cpus: 3
+    mem_limit: 3g

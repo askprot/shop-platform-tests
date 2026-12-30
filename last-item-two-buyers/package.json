@@ -1,0 +1,1 @@
+{ "name": "last-item-two-buyers", "private": true, "license": "MIT", "scripts": { "race": "node race.js" }, "dependencies": { "playwright-core": "1.60.0" } }

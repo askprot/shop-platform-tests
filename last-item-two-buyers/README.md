@@ -2,6 +2,8 @@
 
 One item is in stock. Two customers, each in a separate browser session, go through the whole shop: product, cart, address, delivery, payment. Then both press the last button. How many orders does the shop accept?
 
+The story behind the test, in plain words: [One item left, two buyers](https://dev.to/askprot/one-item-left-two-buyers-what-i-saw-when-i-tested-five-shop-platforms-1h0n).
+
 ## Results
 
 378 runs on 30 December 2026, on a laptop (Intel Core i7-12800H), one shop at a time. "Hold empty" means that the WooCommerce field *Hold stock (minutes)* is empty. "No clearance" means that the *Clearance sale* option of Shopware is off, so it is allowed to sell more than it has.
